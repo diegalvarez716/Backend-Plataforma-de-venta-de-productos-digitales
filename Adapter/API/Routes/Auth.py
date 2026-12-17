@@ -31,13 +31,14 @@ async def google_login(request: Request):
 
 @router.get("/auth/google/callback", name="google_callback")
 async def google_callback(request: Request, session = Depends(get_db)):
-    try:
+
         try:
             token = await oauth.google.authorize_access_token(request)
         except OAuthError as e:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Error de OAuth: {e.error}")
 
         info = token.get("userinfo")
+
         if not info or not info.get("email_verified"):
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Email de Google no verificado")
 
@@ -45,7 +46,11 @@ async def google_callback(request: Request, session = Depends(get_db)):
         usuario = Usuario(
             nombre=info["given_name"], apellido=info["family_name"], email=info["email"], imagenperfil=info["picture"]
         )
-        resultado = await servicio.registrar(usuario)
+
+        try:
+            resultado = await servicio.registrar(usuario)
+        except Exception as e:
+            raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Error interno al registrar usuario")
 
         if not resultado:
             return {
@@ -58,8 +63,6 @@ async def google_callback(request: Request, session = Depends(get_db)):
             "Token": Token.crearJWT(usuario)
         }
 
-    except Exception as e:
-        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, f"Error de conexion en el servidor")
 
 
 

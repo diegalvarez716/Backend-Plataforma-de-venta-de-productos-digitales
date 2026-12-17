@@ -26,7 +26,7 @@ class ActualizarTiendaService(ActualizarTiendaUseCase):
         self.repository = repository
 
     async def actualizar(self, tienda: str) -> bool:
-        consulta = self.repository.consultar(tienda)
+        consulta = await self.repository.consultar(tienda)
 
         resultado: bool = False
 

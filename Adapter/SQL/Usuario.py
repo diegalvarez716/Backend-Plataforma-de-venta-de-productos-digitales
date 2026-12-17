@@ -27,7 +27,6 @@ class PostgrestUsuarioRepository(UsuarioRepository):
             query = select(UsuarioTabla).where(UsuarioTabla.email == email)
             result = await self.session.execute(query)
             usuariodb = result.scalar_one_or_none()
-            print("Usuario conseguido en la base de datos" + f"{usuariodb.nombre} {usuariodb.apellido} {usuariodb.email} {usuariodb.imagenperfil}")
             if usuariodb:
                 return Usuario(usuariodb.nombre, usuariodb.apellido, usuariodb.email,usuariodb.imagenperfil)
         except Exception as e:
